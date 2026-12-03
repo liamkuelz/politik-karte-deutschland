@@ -2,7 +2,7 @@ import { applyPartyEdge, partyColor, partyLabel } from '../parties.ts';
 import type { PartyId, PartyResult } from '../types.ts';
 import type { CardContext } from './clickables.ts';
 import { partyName } from './clickables.ts';
-import { h, reducedMotion } from './dom.ts';
+import { animateCount, h, reducedMotion } from './dom.ts';
 import { fmtPct } from './format.ts';
 
 /**
@@ -29,12 +29,13 @@ export function renderBars(results: PartyResult[], landId?: string, leader?: Par
   const safe = (share: number) => (Number.isFinite(share) ? Math.min(100, Math.max(0, share)) : 0);
   const max = Math.max(1e-6, ...sorted.map((r) => safe(r.share)));
   const fills: [HTMLElement, string][] = [];
-  for (const r of sorted) {
-    const li = h('li', 'bar');
+  sorted.forEach((r, i) => {
+    const li = h('li', i === 0 && safe(r.share) > 0 ? 'bar bar-lead' : 'bar');
     li.dataset.party = r.party;
     // Mit Kontext ist der Parteiname ein Knopf zur Parteikarte (der Balken selbst bleibt Grafik)
     const label = partyName(r.party, partyLabel(r.party, landId), ctx, 'bar-label');
-    const value = h('span', 'bar-value', fmtPct(r.share));
+    const value = h('span', 'bar-value');
+    animateCount(value, r.share, (n) => fmtPct(n));
     const track = h('span', 'bar-track');
     track.setAttribute('aria-hidden', 'true');
     const fill = h('span', 'bar-fill');
@@ -44,7 +45,7 @@ export function renderBars(results: PartyResult[], landId?: string, leader?: Par
     li.append(label, value, track);
     list.append(li);
     fills.push([fill, `${+((safe(r.share) / max) * 100).toFixed(2)}%`]);
-  }
+  });
   const setFinal = () => { for (const [f, w] of fills) f.style.width = w; };
   if (typeof requestAnimationFrame !== 'function' || reducedMotion()) {
     setFinal();

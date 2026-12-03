@@ -2,7 +2,7 @@ import { applyPartyEdge, partyInk, partyLabel, partyColor } from '../parties.ts'
 import type { PartyId, PollPoint, PollSeries } from '../types.ts';
 import type { CardContext } from './clickables.ts';
 import { partyName } from './clickables.ts';
-import { h } from './dom.ts';
+import { animateCount, h } from './dom.ts';
 import { fmtDate, fmtPct } from './format.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -33,6 +33,15 @@ function partiesOf(p: PollPoint): PartyId[] {
       if (a === 'sonstige' || b === 'sonstige') return a === 'sonstige' ? 1 : -1;
       return p.values[b]! - p.values[a]!;
     });
+}
+
+/** Richtungsanzeige seit der vorherigen Messung dieser Partei; unter 0,05 Punkten gilt als unveraendert. */
+function trendBadge(delta: number): HTMLElement | null {
+  if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) return null;
+  const up = delta > 0;
+  const badge = h('span', `spark-trend ${up ? 'is-up' : 'is-down'}`,
+    `${up ? '▲' : '▼'} ${Math.abs(delta).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`);
+  return badge;
 }
 
 /**
@@ -86,7 +95,12 @@ export function renderSparkline(series: PollSeries | undefined, ctx?: CardContex
     const dot = h('span', 'dot');
     dot.style.backgroundColor = partyColor(id);
     applyPartyEdge(dot, id);
-    li.append(dot, partyName(id, partyLabel(id, series.areaId), ctx, 'spark-label'), h('span', 'spark-value', fmtPct(last.values[id]!, 0, 1)));
+    const value = h('span', 'spark-value');
+    animateCount(value, last.values[id]!, (n) => fmtPct(n, 0, 1));
+    li.append(dot, partyName(id, partyLabel(id, series.areaId), ctx, 'spark-label'), value);
+    const prev = [...pts].reverse().slice(1).find((p) => typeof p.values[id] === 'number');
+    const badge = prev ? trendBadge(last.values[id]! - prev.values[id]!) : null;
+    if (badge) li.append(badge);
     legend.append(li);
   }
   const note = h('p', 'note', `Stand ${fmtDate(last.date)} · Verlauf seit ${fmtDate(pts[0].date)}`);

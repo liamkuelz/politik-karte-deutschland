@@ -107,7 +107,7 @@ describe('party card', () => {
   it('colours the accent bar in the party colour (Union with a light edge)', () => {
     open(withCard(DE, party('union')));
     const accent = root.querySelector<HTMLElement>('.card-accent')!;
-    expect(accent.style.backgroundColor).toBe('rgb(28, 29, 33)');
+    expect(accent.style.backgroundColor).toBe('rgb(74, 78, 86)');
     expect(accent.style.boxShadow).toContain('inset');
   });
 });

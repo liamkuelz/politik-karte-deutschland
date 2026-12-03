@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PartyResult } from '../src/types.ts';
 import { renderBars } from '../src/ui/bars.ts';
+import { animateCount } from '../src/ui/dom.ts';
 import { fmtPct } from '../src/ui/format.ts';
 
 beforeEach(() => {
@@ -35,5 +36,34 @@ describe('renderBars', () => {
     expect(width('gruene')).toBe('0%');
     expect(width('linke')).toBe('0%');
     expect(bars.querySelector('[data-party="gruene"] .bar-value')!.textContent).toBe('–');
+  });
+
+  it('marks only the strongest valid bar as leading', () => {
+    const results = [
+      { party: 'spd', share: 20 }, { party: 'afd', share: 50 }, { party: 'linke', share: Number.NaN },
+    ] as PartyResult[];
+    const bars = renderBars(results);
+    expect(bars.querySelector('[data-party="afd"]')!.className).toContain('bar-lead');
+    expect(bars.querySelector('[data-party="spd"]')!.className).not.toContain('bar-lead');
+  });
+
+  it('does not mark a leader when every share is invalid', () => {
+    const results = [{ party: 'spd', share: Number.NaN }, { party: 'afd', share: Number.NaN }] as PartyResult[];
+    const bars = renderBars(results);
+    expect(bars.querySelector('.bar-lead')).toBeNull();
+  });
+});
+
+describe('animateCount', () => {
+  it('writes the formatted end value immediately under reduced motion', () => {
+    const el = document.createElement('span');
+    animateCount(el, 37.2, (n) => fmtPct(n));
+    expect(el.textContent).toBe('37,2 %');
+  });
+
+  it('formats a non-finite target without animating', () => {
+    const el = document.createElement('span');
+    animateCount(el, Number.NaN, (n) => fmtPct(n));
+    expect(el.textContent).toBe('–');
   });
 });

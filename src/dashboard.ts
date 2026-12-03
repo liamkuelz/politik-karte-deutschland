@@ -8,7 +8,7 @@ import type { AreaResult, Land, Vote, Wahlkreis } from './types.ts';
 import { renderBars } from './ui/bars.ts';
 import type { CardContext } from './ui/clickables.ts';
 import { cardContext, partyName, personName } from './ui/clickables.ts';
-import { h } from './ui/dom.ts';
+import { animateCount, h } from './ui/dom.ts';
 import { fmtPct } from './ui/format.ts';
 import { renderPersonRow, winnerRole } from './ui/people.ts';
 import { pollTitle, renderSparkline } from './ui/sparkline.ts';
@@ -103,7 +103,8 @@ function wkTiles(wk: Wahlkreis, land: Land, data: AppData, votesBox: HTMLElement
   const personId = winnerPersonId(data, wk.winner);
   const winner = h('div', 'winner');
   winner.append(renderPersonRow({ name, party, role: winnerRole(wk.winner), personId }, land.id, ctx));
-  const turnout = h('p', 'big-number', fmtPct(wk.turnout));
+  const turnout = h('p', 'big-number');
+  animateCount(turnout, wk.turnout, (n) => fmtPct(n));
   const compare = h('p', 'meta', `${land.name}: ${fmtPct(land.bundestag.turnout)} · Bund: ${fmtPct(data.bund.turnout)}`);
   const tiles = [
     renderTile(seated && directMandate ? 'Direktmandat' : 'Erststimmen-Gewinner/in', 0, [winner],

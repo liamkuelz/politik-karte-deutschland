@@ -92,7 +92,7 @@ describe('renderPanel: Land', () => {
     expect(row.textContent).toContain('Ministerpräsidentin');
     const avatar = row.querySelector('.avatar') as HTMLElement;
     expect(avatar.textContent).toBe('AB');
-    expect(avatar.style.backgroundColor).toBe('rgb(28, 29, 33)'); // Union #1c1d21 (fast schwarz)
+    expect(avatar.style.backgroundColor).toBe('rgb(74, 78, 86)'); // Union #4a4e56
   });
 
   it('bars get their final width (reduced motion) in party colour', () => {

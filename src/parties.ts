@@ -3,7 +3,7 @@ import type { PartyId, PartyResult } from './types.ts';
 // `ink`: nur wo die Fuellfarbe auf dem dunklen Hintergrund zu schwach waere (Union ist schwarz).
 // Dort zeichnen Linien in `ink` und Flaechen bekommen einen 1px-Rand in `ink`.
 export const PARTIES: Record<PartyId, { name: string; color: string; ink?: string }> = {
-  union: { name: 'Union', color: '#1c1d21', ink: '#9aa0a6' },
+  union: { name: 'Union', color: '#4a4e56', ink: '#9aa0a6' },
   afd: { name: 'AfD', color: '#009EE0' },
   spd: { name: 'SPD', color: '#E3000F' },
   gruene: { name: 'Grüne', color: '#46962B' },
