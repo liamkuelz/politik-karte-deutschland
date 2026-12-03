@@ -62,8 +62,8 @@ body {
   fill-opacity: 1;
 }
 #map path.wk.selected { fill-opacity: 1; cursor: default; }
-/* Union ist fast schwarz: ein heller Rand haelt die Flaechen auf dem dunklen Grund sichtbar */
-#map path[data-party="union"] { stroke: #5d6168; fill-opacity: 1; }
+/* Union-Grau liegt nah am Kartenhintergrund: ein deutlich hellerer Rand haelt Grenzen zwischen Union-Flaechen sichtbar */
+#map path[data-party="union"] { stroke: #7d838d; fill-opacity: 1; }
 #map path[data-party="union"]:hover,
 #map path[data-party="union"]:focus-visible { stroke: #9aa0a6; filter: none; }
 #map .outline {
