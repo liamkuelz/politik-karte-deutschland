@@ -300,6 +300,14 @@ function buildDialog(parts: CardParts, close: () => void, animate: boolean) {
  * Zeichnet die Karte zu `state.card` in `el` bzw. leert `el`, wenn keine Karte offen ist.
  * Unbekannte Ziele (sollte validateState verhindern) zeigen keine Karte.
  */
+function applyCardOrigin(card: HTMLElement, trigger: HTMLElement | null): void {
+  if (!trigger) return;
+  const t = trigger.getBoundingClientRect();
+  const c = card.getBoundingClientRect();
+  card.style.setProperty('--card-origin-x', `${t.left + t.width / 2 - c.left}px`);
+  card.style.setProperty('--card-origin-y', `${t.top + t.height / 2 - c.top}px`);
+}
+
 export function renderCard(el: HTMLElement, state: NavState, data: AppData, onNavigate: Navigate): void {
   const prev = memo.get(el) ?? { token: 0, open: false, trigger: null };
   const token = prev.token + 1;
@@ -337,6 +345,7 @@ export function renderCard(el: HTMLElement, state: NavState, data: AppData, onNa
   const close = () => onNavigate({ ...state, card: undefined });
   const { overlay, heading } = buildDialog(parts, close, !prev.open);
   el.replaceChildren(overlay);
+  if (!prev.open) applyCardOrigin(overlay.querySelector<HTMLElement>('.card')!, trigger);
   heading.focus({ preventScroll: true });
 
   if (info?.mdbId !== undefined) {

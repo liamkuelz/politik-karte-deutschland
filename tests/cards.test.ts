@@ -338,6 +338,22 @@ describe('closing, keyboard and focus', () => {
     expect(root.querySelector('.card-overlay')!.classList.contains('card-enter')).toBe(false);
   });
 
+  it('sets the card transform-origin from the focused trigger on open', () => {
+    const trigger = document.getElementById('trigger')!;
+    trigger.focus();
+    open(withCard(DE, party('union')));
+    const card = root.querySelector('.card') as HTMLElement;
+    expect(card.style.getPropertyValue('--card-origin-x')).toBe('0px');
+    expect(card.style.getPropertyValue('--card-origin-y')).toBe('0px');
+  });
+
+  it('leaves the transform-origin at the CSS default without a known trigger', () => {
+    open(withCard(DE, party('union')));
+    const card = root.querySelector('.card') as HTMLElement;
+    expect(card.style.getPropertyValue('--card-origin-x')).toBe('');
+    expect(card.style.getPropertyValue('--card-origin-y')).toBe('');
+  });
+
   it('renders data as text, never as HTML', () => {
     const evil = '<img src=x onerror=alert(1)>';
     const data: AppData = {
