@@ -304,10 +304,12 @@ function buildDialog(parts: CardParts, close: () => void, animate: boolean) {
     const openLightbox = () => {
       if (lightbox) return;
       lightbox = buildPhotoLightbox(parts.photo!, parts.title, closeLightbox);
-      // An das Dialog-Element haengen (nicht an das Overlay): so findet ihn, wer den Dialog per
-      // role="dialog" greift (Tests, AT), und position:fixed auf .photo-lightbox haelt ihn trotzdem
-      // viewportgross, solange .card keinen eigenen Transform-Kontext aufbaut.
-      dialog.append(lightbox);
+      // An das Overlay haengen, nicht an .card: .card hat (ueber .glass) einen dauerhaften
+      // backdrop-filter, der fuer position:fixed-Nachfahren einen eigenen Containing Block
+      // aufspannt - die Lightbox wuerde dann auf .card verkleinert und von dessen overflow-y
+      // beschnitten statt den ganzen Viewport zu fuellen.
+      overlay.append(lightbox);
+      lightbox.querySelector<HTMLElement>('.photo-lightbox-close')?.focus({ preventScroll: true });
     };
     photoTrigger.addEventListener('click', openLightbox);
     photoTrigger.addEventListener('keydown', (e) => {
@@ -325,9 +327,10 @@ function buildDialog(parts: CardParts, close: () => void, animate: boolean) {
     }
     if (e.key !== 'Tab') return;
     // Einfache Fokusfalle: Tab kreist innerhalb der Karte (oder der offenen Lightbox)
-    const items = focusables(lightbox ?? dialog);
+    const trapRoot = lightbox ?? dialog;
+    const items = focusables(trapRoot);
     const active = document.activeElement;
-    const inside = active instanceof Node && dialog.contains(active);
+    const inside = active instanceof Node && trapRoot.contains(active);
     if (!items.length) {
       e.preventDefault();
       heading.focus();

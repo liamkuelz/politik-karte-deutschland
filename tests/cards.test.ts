@@ -374,7 +374,7 @@ describe('photo lightbox', () => {
     const avatar = dialog.querySelector<HTMLElement>('.card-avatar')!;
     expect(avatar.getAttribute('role')).toBe('button');
     avatar.click();
-    const lightbox = dialog.querySelector<HTMLElement>('.photo-lightbox')!;
+    const lightbox = root.querySelector<HTMLElement>('.photo-lightbox')!;
     expect(lightbox).not.toBeNull();
     expect(lightbox.querySelector('img')!.src).toContain('erika-vorsitz.jpg');
     expect(lightbox.textContent).toContain('Foto: Test Fotograf, Lizenz CC BY 4.0');
@@ -385,15 +385,15 @@ describe('photo lightbox', () => {
     const avatar = dialog.querySelector<HTMLElement>('.card-avatar')!;
     expect(avatar.hasAttribute('role')).toBe(false);
     avatar.click();
-    expect(dialog.querySelector('.photo-lightbox')).toBeNull();
+    expect(root.querySelector('.photo-lightbox')).toBeNull();
   });
 
   it('Escape closes the lightbox first, a second Escape closes the card', () => {
     const dialog = open(withCard(DE, person('c-erika-vorsitz')));
     dialog.querySelector<HTMLElement>('.card-avatar')!.click();
-    expect(dialog.querySelector('.photo-lightbox')).not.toBeNull();
+    expect(root.querySelector('.photo-lightbox')).not.toBeNull();
     key(dialog, 'Escape');
-    expect(dialog.querySelector('.photo-lightbox')).toBeNull();
+    expect(root.querySelector('.photo-lightbox')).toBeNull();
     expect(nav).not.toHaveBeenCalled();
     key(dialog, 'Escape');
     expect(nav).toHaveBeenLastCalledWith({ ...DE, card: undefined });
@@ -403,8 +403,19 @@ describe('photo lightbox', () => {
     const dialog = open(withCard(DE, person('c-erika-vorsitz')));
     const avatar = dialog.querySelector<HTMLElement>('.card-avatar')!;
     avatar.click();
-    dialog.querySelector<HTMLElement>('.photo-lightbox-backdrop')!.click();
-    expect(dialog.querySelector('.photo-lightbox')).toBeNull();
+    root.querySelector<HTMLElement>('.photo-lightbox-backdrop')!.click();
+    expect(root.querySelector('.photo-lightbox')).toBeNull();
     expect(document.activeElement).toBe(avatar);
+  });
+
+  it('focuses the lightbox close button on open and traps Tab inside it', () => {
+    const dialog = open(withCard(DE, person('c-erika-vorsitz')));
+    dialog.querySelector<HTMLElement>('.card-avatar')!.click();
+    const closeBtn = root.querySelector<HTMLElement>('.photo-lightbox-close')!;
+    expect(document.activeElement).toBe(closeBtn);
+    key(dialog, 'Tab');
+    expect(document.activeElement).toBe(closeBtn);
+    key(dialog, 'Tab', { shiftKey: true });
+    expect(document.activeElement).toBe(closeBtn);
   });
 });
