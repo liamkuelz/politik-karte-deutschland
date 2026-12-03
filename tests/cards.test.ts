@@ -367,3 +367,44 @@ describe('closing, keyboard and focus', () => {
     expect(root.querySelector('.card-title')!.textContent).toBe(evil);
   });
 });
+
+describe('photo lightbox', () => {
+  it('opens a large view of the photo when the avatar is clicked, with credit text', async () => {
+    const dialog = open(withCard(DE, person('c-erika-vorsitz')));
+    const avatar = dialog.querySelector<HTMLElement>('.card-avatar')!;
+    expect(avatar.getAttribute('role')).toBe('button');
+    avatar.click();
+    const lightbox = dialog.querySelector<HTMLElement>('.photo-lightbox')!;
+    expect(lightbox).not.toBeNull();
+    expect(lightbox.querySelector('img')!.src).toContain('erika-vorsitz.jpg');
+    expect(lightbox.textContent).toContain('Foto: Test Fotograf, Lizenz CC BY 4.0');
+  });
+
+  it('does not make the avatar clickable when there is no photo', () => {
+    const dialog = open(withCard(DE, person('c-joerg-ueberall')));
+    const avatar = dialog.querySelector<HTMLElement>('.card-avatar')!;
+    expect(avatar.hasAttribute('role')).toBe(false);
+    avatar.click();
+    expect(dialog.querySelector('.photo-lightbox')).toBeNull();
+  });
+
+  it('Escape closes the lightbox first, a second Escape closes the card', () => {
+    const dialog = open(withCard(DE, person('c-erika-vorsitz')));
+    dialog.querySelector<HTMLElement>('.card-avatar')!.click();
+    expect(dialog.querySelector('.photo-lightbox')).not.toBeNull();
+    key(dialog, 'Escape');
+    expect(dialog.querySelector('.photo-lightbox')).toBeNull();
+    expect(nav).not.toHaveBeenCalled();
+    key(dialog, 'Escape');
+    expect(nav).toHaveBeenLastCalledWith({ ...DE, card: undefined });
+  });
+
+  it('clicking the lightbox backdrop closes it and returns focus to the avatar', () => {
+    const dialog = open(withCard(DE, person('c-erika-vorsitz')));
+    const avatar = dialog.querySelector<HTMLElement>('.card-avatar')!;
+    avatar.click();
+    dialog.querySelector<HTMLElement>('.photo-lightbox-backdrop')!.click();
+    expect(dialog.querySelector('.photo-lightbox')).toBeNull();
+    expect(document.activeElement).toBe(avatar);
+  });
+});

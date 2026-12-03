@@ -143,7 +143,10 @@ export const fixtureParteien: PartyProfile[] = [
 /** Hauptkandidaten: zwei im Bund, eine/r in Bayern (auch im Bund), Baden-Württemberg ohne Eintraege. */
 export const fixtureKandidaten: CandidatesFile = {
   bund: [
-    { name: 'Erika Vorsitz', party: 'union', role: 'Kanzlerkandidatin Bundestagswahl 2025', source: 'Union, Beschluss 2024' },
+    {
+      name: 'Erika Vorsitz', party: 'union', role: 'Kanzlerkandidatin Bundestagswahl 2025', source: 'Union, Beschluss 2024',
+      photo: { file: 'erika-vorsitz.jpg', author: 'Test Fotograf', license: 'CC BY 4.0', source: 'Testquelle' },
+    },
     { name: 'Jörg Überall', party: 'spd', role: 'Kanzlerkandidat Bundestagswahl 2025', note: 'Bundesliste', source: 'SPD, Parteitag 2025' },
   ],
   laender: {

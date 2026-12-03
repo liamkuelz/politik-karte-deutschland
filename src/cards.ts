@@ -1,7 +1,7 @@
 import { candidateForPerson, findCandidate, findParty, findPerson } from './content.ts';
 import type { Bio, PartyProfile, Photo } from './content-types.ts';
 import type { AppData } from './data.ts';
-import { loadVotes } from './data.ts';
+import { loadVotes, photoUrl } from './data.ts';
 import type { NavState } from './nav.ts';
 import { applyPartyEdge, partyColor, partyInk, partyLabel } from './parties.ts';
 import { resolve } from './resolve.ts';
@@ -52,6 +52,8 @@ interface CardParts {
   /** Avatar o. Ae. links neben der Ueberschrift */
   lead?: HTMLElement;
   body: HTMLElement[];
+  /** Frei lizenziertes Foto, falls vorhanden (nur bei Personen) - loest die Foto-Grossansicht aus. */
+  photo?: Photo;
 }
 
 /* ---------- Parteikarte ---------- */
@@ -213,7 +215,7 @@ function personParts(info: PersonInfo, state: NavState, data: AppData, onNavigat
   }
   const lead = renderAvatar(info.name, info.party, info.photo);
   lead.classList.add('card-avatar');
-  return { party: info.party, kicker: 'Person', title: info.name, sub, lead, body };
+  return { party: info.party, kicker: 'Person', title: info.name, sub, lead, body, photo: info.photo };
 }
 
 /* ---------- Rahmen, Fokus, Tastatur ---------- */
@@ -221,6 +223,25 @@ function personParts(info: PersonInfo, state: NavState, data: AppData, onNavigat
 function focusables(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE))
     .filter((e) => !e.hasAttribute('disabled') && !e.closest('[hidden]'));
+}
+
+function buildPhotoLightbox(photo: Photo, name: string, close: () => void): HTMLElement {
+  const box = h('div', 'photo-lightbox');
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', `Foto von ${name}`);
+  const backdrop = h('div', 'photo-lightbox-backdrop');
+  backdrop.addEventListener('click', close);
+  const img = document.createElement('img');
+  img.className = 'photo-lightbox-img';
+  img.src = photoUrl(photo.file);
+  img.alt = `Foto von ${name}`;
+  const credit = h('p', 'photo-lightbox-credit', `Foto: ${photo.author}, Lizenz ${photo.license}`);
+  const closeBtn = h('button', 'photo-lightbox-close', '×');
+  closeBtn.type = 'button';
+  closeBtn.setAttribute('aria-label', 'Foto schließen');
+  closeBtn.addEventListener('click', close);
+  box.append(backdrop, img, credit, closeBtn);
+  return box;
 }
 
 function buildDialog(parts: CardParts, close: () => void, animate: boolean) {
@@ -267,15 +288,44 @@ function buildDialog(parts: CardParts, close: () => void, animate: boolean) {
   dialog.append(accent, head, body);
   overlay.append(backdrop, dialog);
 
+  let lightbox: HTMLElement | null = null;
+  let photoTrigger: HTMLElement | null = null;
+  const closeLightbox = () => {
+    lightbox?.remove();
+    lightbox = null;
+    photoTrigger?.focus({ preventScroll: true });
+  };
+  if (parts.photo && parts.lead) {
+    photoTrigger = parts.lead;
+    photoTrigger.classList.add('card-avatar-clickable');
+    photoTrigger.setAttribute('role', 'button');
+    photoTrigger.tabIndex = 0;
+    photoTrigger.setAttribute('aria-label', `${parts.title} – Foto vergrößern`);
+    const openLightbox = () => {
+      if (lightbox) return;
+      lightbox = buildPhotoLightbox(parts.photo!, parts.title, closeLightbox);
+      // An das Dialog-Element haengen (nicht an das Overlay): so findet ihn, wer den Dialog per
+      // role="dialog" greift (Tests, AT), und position:fixed auf .photo-lightbox haelt ihn trotzdem
+      // viewportgross, solange .card keinen eigenen Transform-Kontext aufbaut.
+      dialog.append(lightbox);
+    };
+    photoTrigger.addEventListener('click', openLightbox);
+    photoTrigger.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      openLightbox();
+    });
+  }
+
   overlay.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
-      close();
+      if (lightbox) closeLightbox(); else close();
       return;
     }
     if (e.key !== 'Tab') return;
-    // Einfache Fokusfalle: Tab kreist innerhalb der Karte
-    const items = focusables(dialog);
+    // Einfache Fokusfalle: Tab kreist innerhalb der Karte (oder der offenen Lightbox)
+    const items = focusables(lightbox ?? dialog);
     const active = document.activeElement;
     const inside = active instanceof Node && dialog.contains(active);
     if (!items.length) {

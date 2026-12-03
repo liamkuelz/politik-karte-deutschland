@@ -305,7 +305,10 @@ describe('renderPanel: Karten-Knoepfe (Parteien und Personen)', () => {
     expect(sec.textContent).toContain('Spitzenkandidaten der Parteien im Bundestag (Bundestagswahl 2025)');
     const people = [...sec.querySelectorAll<HTMLButtonElement>('button[data-person]')];
     expect(people.map((b) => b.textContent)).toEqual(['Erika Vorsitz', 'Jörg Überall']);
-    expect(sec.querySelector('.avatar')!.textContent).toBe('EV');
+    // Erika Vorsitz hat im Fixture ein Foto: Avatar zeigt es statt der Initialen
+    const avatar = sec.querySelector('.avatar')!;
+    expect(avatar.classList.contains('avatar-photo')).toBe(true);
+    expect(avatar.querySelector('img')!.src).toContain('erika-vorsitz.jpg');
     expect(sec.textContent).toContain('Kanzlerkandidatin Bundestagswahl 2025');
     people[1].click();
     expect(nav).toHaveBeenCalledWith({ ...DE, card: { kind: 'person', id: 'c-joerg-ueberall' } });
