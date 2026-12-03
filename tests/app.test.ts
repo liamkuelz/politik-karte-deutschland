@@ -5,6 +5,7 @@ const loadAllMock = vi.fn();
 vi.mock('../src/data.ts', () => ({
   loadAll: () => loadAllMock(),
   loadVotes: async () => [],
+  photoUrl: (f: string) => `/data/photos/${f}`,
 }));
 
 // Schalter, mit denen createMap bzw. map.update nach erfolgreichem Laden werfen

@@ -8,7 +8,7 @@ import { partyColor } from '../src/parties.ts';
 import type { Vote } from '../src/types.ts';
 import { fixtureData, fixtureVotes } from './fixtures.ts';
 
-vi.mock('../src/data.ts', () => ({ loadVotes: vi.fn() }));
+vi.mock('../src/data.ts', () => ({ loadVotes: vi.fn(), photoUrl: (f: string) => `/data/photos/${f}` }));
 const loadVotesMock = vi.mocked(loadVotes);
 
 function stubReducedMotion(reduce: boolean) {

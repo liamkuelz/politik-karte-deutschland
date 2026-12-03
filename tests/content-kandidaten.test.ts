@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Candidate, CandidatesFile } from '../src/content-types.ts';
 
@@ -62,6 +63,14 @@ describe('kandidaten.json', () => {
         if (c.bio.birthYear !== undefined) expect(c.bio.birthYear, label).toBeGreaterThan(1900);
         if (c.bio.profession !== undefined) expect(c.bio.profession.trim(), label).not.toBe('');
         if (c.bio.career !== undefined) expect(c.bio.career.trim(), label).not.toBe('');
+      }
+      if (c.photo !== undefined) {
+        expect(c.photo.file, label).toMatch(/^[a-z0-9-]+\.jpg$/);
+        expect(existsSync(join('public/data/photos', c.photo.file)), `${label}: Datei public/data/photos/${c.photo.file} fehlt`).toBe(true);
+        expect(c.photo.author.trim(), label).not.toBe('');
+        expect(c.photo.license.trim(), label).not.toBe('');
+        expect(c.photo.source.trim(), label).not.toBe('');
+        expect(c.photo.source, label).not.toMatch(/^https?:/i);
       }
     }
   });

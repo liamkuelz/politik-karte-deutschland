@@ -11,7 +11,7 @@ import { fixtureData, fixtureVotes } from './fixtures.ts';
  */
 
 const loadVotesMock = vi.fn<(id: number) => Promise<Vote[]>>();
-vi.mock('../src/data.ts', () => ({ loadVotes: (id: number) => loadVotesMock(id) }));
+vi.mock('../src/data.ts', () => ({ loadVotes: (id: number) => loadVotesMock(id), photoUrl: (f: string) => `/data/photos/${f}` }));
 
 const { renderPanel } = await import('../src/panel.ts');
 const { renderDashboard } = await import('../src/dashboard.ts');

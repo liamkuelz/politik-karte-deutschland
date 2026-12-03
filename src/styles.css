@@ -266,6 +266,9 @@ button.crumb:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; 
     0 1px 2px rgba(0, 0, 0, 0.35);
 }
 .card-avatar { background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 65%); }
+.avatar-photo { padding: 0; overflow: hidden; background-image: none; }
+.avatar-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.card-photo-credit { margin-top: 6px; font-size: 11px; color: var(--fg-dim); }
 .person-text { display: flex; flex-direction: column; min-width: 0; }
 .person-name { font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }
 /* Knopf zur Personenkarte: nur so breit wie der Name, damit die Unterstreichung am Text bleibt */

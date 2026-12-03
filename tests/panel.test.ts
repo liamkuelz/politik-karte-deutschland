@@ -8,7 +8,7 @@ import type { Vote, Wahlkreis } from '../src/types.ts';
 import { initials } from '../src/ui/people.ts';
 import { fixtureData, fixtureVotes } from './fixtures.ts';
 
-vi.mock('../src/data.ts', () => ({ loadVotes: vi.fn() }));
+vi.mock('../src/data.ts', () => ({ loadVotes: vi.fn(), photoUrl: (f: string) => `/data/photos/${f}` }));
 const loadVotesMock = vi.mocked(loadVotes);
 
 function stubReducedMotion(reduce: boolean) {

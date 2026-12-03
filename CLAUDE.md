@@ -6,10 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A static, dark, interactive map of German politics (Bund → Länder → the 299 Bundestagswahlkreise), built with
 Vite + TypeScript + D3. It is a neutral explorer: no voting recommendation, no evaluation of parties. It has
-**no outbound links of any kind** (no `<a href>` to other sites, no `target=_blank`) and **no photos** (people
-are shown with initials on a party-coloured circle) — both are deliberate product constraints, not omissions.
-All content is either generated data (`public/data/*.json`, produced by Node scripts) or hand-maintained content
-(party profiles, main candidates) with evidence files for every claim.
+**no outbound links of any kind** (no `<a href>` to other sites, no `target=_blank`) — a deliberate product
+constraint, not an omission. People are shown with initials on a party-coloured circle by default; for the
+curated Hauptkandidaten/Amtsträger group (`public/data/kandidaten.json`), a real, freely licensed photo
+(downloaded to `public/data/photos/`, never hotlinked) may replace the initials when one has been checked and
+added, with author/licence shown as plain text in the card (never a link) — see "Fotos (freie Lizenz)" below.
+No AI-generated or illustrative depiction of a real person is ever used, only an actual freely licensed
+photograph with a verifiable source. All content is either generated data (`public/data/*.json`, produced by
+Node scripts) or hand-maintained content (party profiles, main candidates) with evidence files for every claim.
 
 Design and plan documents (read before changing behaviour, not just code) live in
 `docs/superpowers/specs/` and `docs/superpowers/plans/`. `README.md` has the user-facing explanation of data
@@ -99,15 +103,30 @@ page (see `guard`/`fail` in `src/app.ts`); keep that invariant when touching ren
   id, a numeric `Land.officials[].id`, or a synthetic `c-<slug>` key (`candidateKey`) for a main candidate with
   no other id. `findPerson`/`findCandidate`/`findParty` are the only places that should need to know this.
 
-### No outbound links, no photos
+### No outbound links
 
-These are enforced, not just conventions: `tests/no-external-links.test.ts` renders every view (panel,
+This is enforced, not just a convention: `tests/no-external-links.test.ts` renders every view (panel,
 dashboard, cards, footer, legend) and asserts there is no `a[href]` and nothing with `target=_blank`; there is
 also a source-level grep test against patterns like `window.open`/`.href =`. If a future change needs to show a
 citation or a source address, render it as plain text (as the footer already does: source name + licence +
 address as copyable text), never as a clickable link. `src/ui/dom.ts`'s `h()` helper builds elements via
 `textContent`/`setAttribute` only — never use `innerHTML` with any data that ultimately comes from scraped or
 hand-entered external content (names, vote titles, programme text).
+
+### Fotos (freie Lizenz)
+
+`src/content-types.ts`'s `Photo` type (`file`, `author`, `license`, `source`) is an optional field on
+`Candidate`. `file` is a filename under `public/data/photos/` — a real image downloaded once from a source with
+a free licence (so far: Wikimedia Commons CC BY / CC BY-SA files, found via the Wikipedia/Commons APIs, resized
+server-side to a small thumbnail before download), never a live hotlink to a third-party host (that would both
+violate "no outbound links" in spirit and break on an offline/airgapped build). `src/data.ts`'s `photoUrl()`
+builds the same `BASE_URL`-relative path as the JSON data fetches. `src/ui/people.ts`'s `renderAvatar()` renders
+the photo (object-fit: cover, round) in place of the initials circle when `photo` is set, and `src/cards.ts`
+shows the required attribution ("Foto: `author`, Lizenz `license`") as plain text under the person's details —
+never a link, consistent with "No outbound links" above. Every `photo` entry needs its own evidence (license,
+author, Commons file name) in `scripts/sources/kandidaten-evidence.md`, the same as a `bio`. As of 2026-12-03
+only the 7 Bund-Kandidaten have a photo; the ~87 Länder-Kandidaten don't yet (same per-person research effort
+as biographies — a follow-up batch, not done in one pass).
 
 ### Erasable TypeScript syntax (Node scripts import `src/` directly)
 

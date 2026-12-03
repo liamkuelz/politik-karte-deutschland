@@ -115,3 +115,30 @@ Not yet done: Ministerpräsidenten/Spitzenkandidaten der Länder (16 Länder × 
 ## TH (Landtagswahl 01.09.2024; in the Landtag: AfD 32, CDU 23, BSW 15, Linke 12, SPD 6)
 
 - https://www.bpb.de/kurz-knapp/hintergrund-aktuell/551667/landtagswahl-thueringen-2024/ - bpb, "Landtagswahl Thüringen 2024", 02.09.2024. Spitzenkandidaten Höcke (AfD), Voigt (CDU), Katja Wolf (BSW), Ramelow (Linke), Georg Maier (SPD).
+
+### Fotos (freie Lizenz, ergaenzt 2026-12-03)
+
+Alle sieben Fotos sind 250px-Thumbnails, serverseitig von Wikimedia via `iiurlwidth=220` erzeugt und per
+`curl` heruntergeladen (kein Hotlink im Build, die Datei liegt lokal unter `public/data/photos/`). Lizenz und
+Autor stammen aus der Commons-API (`action=query&prop=imageinfo&iiprop=extmetadata`), abgerufen 2026-12-03.
+Alle sieben Dateien tragen auf Commons den Hinweis "Personality rights" (Standard-Hinweis bei Fotos erkennbarer
+Personen; schraenkt die redaktionelle/nicht-kommerzielle Nutzung hier nicht ein, ist aber bei Weiterverwendung
+zu beachten).
+
+| Person | Datei | Commons-Dateiname | Autor | Lizenz |
+|---|---|---|---|---|
+| Friedrich Merz | merz.jpg | Friedrich_Merz_in_2026.jpg | Stenbocki maja | CC BY 4.0 |
+| Alice Weidel | weidel.jpg | 2025-02-17_ARD-Wahlarena_zur_Bundestagswahl_2025_by_Sandro_Halank–051.jpg | Sandro Halank | CC BY-SA 4.0 |
+| Olaf Scholz | scholz.jpg | 2025-01-23_Politik,_SPD-Kanzlerkandidat_Olaf_Scholz_im_Gespräch_in_Erfurt_STP_6070_(3x4_cropped).jpg | Steffen Prößdorf | CC BY-SA 4.0 |
+| Robert Habeck | habeck.jpg | MKr364989_Robert_Habeck_(Grüne_BDK_2024).jpg | Martin Kraft | CC BY-SA 4.0 |
+| Heidi Reichinnek | reichinnek.jpg | 2025-01-18_Außerordentlicher_Bundesparteitag_Die_Linke_2025_in_Berlin_by_Sandro_Halank–197.jpg | Sandro Halank | CC BY-SA 4.0 |
+| Jan van Aken | van-aken.jpg | 2025-10-20-Jan_van_Aken-Hart_aber_fair-6817.jpg | Superbass | CC BY-SA 4.0 |
+| Stefan Seidler | seidler.jpg | Stefan_Seidler_Flensburg.jpg | Ali Hackalife | CC BY-SA 4.0 |
+
+Jedes Dateinamen-Feld war die Wikipedia-`pageimage` (German Wikipedia API, `prop=pageimages&piprop=name`) des
+jeweiligen Artikels am 2026-12-03 — also dasselbe Bild, das auch im Wikipedia-Infobox steht. Die
+CC-BY-SA-4.0-Bedingungen (Namensnennung, Weitergabe unter gleicher Lizenz bei Bearbeitung) sind durch die
+Text-Attribution in der Personenkarte ("Foto: `author`, Lizenz `license`") erfuellt; es wurde kein Bild
+bearbeitet (nur die bereits von Wikimedia serverseitig erzeugte Thumbnail-Groesse verwendet).
+
+**Offen:** Laender-Kandidaten haben noch keine Fotos (separate, groessere Recherche wie bei den Bios).

@@ -11,7 +11,7 @@ import type { AreaResult, Land, Person, Wahlkreis } from '../src/types.ts';
  * jeder Kandidatenschluessel loest auf, jede Partei- und Kandidatenkarte rendert ohne Fehler.
  */
 
-vi.mock('../src/data.ts', () => ({ loadVotes: async () => [] }));
+vi.mock('../src/data.ts', () => ({ loadVotes: async () => [], photoUrl: (f: string) => `/data/photos/${f}` }));
 
 const { candidateKey, findCandidate } = await import('../src/content.ts');
 const { renderCard } = await import('../src/cards.ts');

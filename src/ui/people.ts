@@ -1,3 +1,5 @@
+import type { Photo } from '../content-types.ts';
+import { photoUrl } from '../data.ts';
 import { applyPartyEdge, partyColor, partyLabel } from '../parties.ts';
 import type { PartyId, WahlkreisWinner } from '../types.ts';
 import type { CardContext } from './clickables.ts';
@@ -23,8 +25,22 @@ export function inkFor(hex: string): string {
   return lum > 0.3 ? '#0b0c0e' : '#fff';
 }
 
-export function renderAvatar(name: string, party: PartyId): HTMLElement {
+/**
+ * Initialen-Kreis in Parteifarbe, oder - wenn ein frei lizenziertes Foto hinterlegt ist (lokal unter
+ * public/data/photos/, nie ein Hotlink) - das Foto in gleicher Kreisform. `name` dient in beiden Faellen
+ * nur der stillen Beschriftung (aria-hidden/alt), der sichtbare Name steht daneben im Text.
+ */
+export function renderAvatar(name: string, party: PartyId, photo?: Photo): HTMLElement {
   const color = partyColor(party);
+  if (photo) {
+    const av = h('span', 'avatar avatar-photo');
+    const img = document.createElement('img');
+    img.src = photoUrl(photo.file);
+    img.alt = '';
+    av.append(img);
+    applyPartyEdge(av, party);
+    return av;
+  }
   const av = h('span', 'avatar', initials(name));
   av.setAttribute('aria-hidden', 'true');
   av.style.backgroundColor = color;
@@ -41,6 +57,7 @@ export interface PersonRowInput {
   personId?: string;
   /** sachlicher Zusatz in einer eigenen Zeile (z. B. „Teil einer Doppelspitze“) */
   note?: string;
+  photo?: Photo;
 }
 
 /**
@@ -65,6 +82,6 @@ export function renderPersonRow(p: PersonRowInput, landId?: string, ctx?: CardCo
   sub.append(partyName(p.party, partyLabel(p.party, landId), ctx), ` · ${p.role}`);
   text.append(personName(p.name, p.personId, ctx, 'person-name'), sub);
   if (p.note) text.append(h('span', 'person-note', p.note));
-  row.append(renderAvatar(p.name, p.party), text);
+  row.append(renderAvatar(p.name, p.party, p.photo), text);
   return row;
 }

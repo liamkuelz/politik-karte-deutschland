@@ -27,7 +27,7 @@ export const LEADS_EMPTY = 'Für diese Ebene liegen keine belegten Angaben zu Ha
  */
 const candidateRow = (data: AppData, c: Candidate): PersonRowInput => {
   const mdb = mdbForCandidate(data, c);
-  return { name: c.name, party: c.party, role: c.role, note: c.note, personId: mdb ? String(mdb.id) : candidateKey(c) };
+  return { name: c.name, party: c.party, role: c.role, note: c.note, personId: mdb ? String(mdb.id) : candidateKey(c), photo: c.photo };
 };
 
 /** Kandidaten nach dem Ergebnis ihrer Partei (Sonstige und nicht gelistete Parteien zuletzt), stabil. */

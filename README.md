@@ -62,9 +62,15 @@ Pflicht. Die Skripte setzen einen beschreibenden User-Agent, weil Abgeordnetenwa
 - **Neutralität:** Jede Partei hat dieselben sieben Themen in derselben Reihenfolge, in eigenen kurzen Worten
   (kein Programm-Volltext), mit einer Quellenangabe als Text je Punkt (Programm und Seite). Keine Wertungen, keine
   Rangfolge nach Meinung.
-- **Keine Links, keine Fotos:** Die Seite verlinkt nirgends nach außen (auch nicht zu Profilen oder Abstimmungen);
-  Quellen und Lizenzen stehen in der Fußzeile als Text mit Adresse zum Abtippen. `tests/no-external-links.test.ts`
-  sichert das ab. Personen erscheinen mit Initialen im Parteifarbkreis; Fotos sind geplant, aber zurückgestellt.
+- **Keine Links:** Die Seite verlinkt nirgends nach außen (auch nicht zu Profilen oder Abstimmungen); Quellen
+  und Lizenzen stehen in der Fußzeile als Text mit Adresse zum Abtippen. `tests/no-external-links.test.ts`
+  sichert das ab.
+- **Fotos (freie Lizenz):** Personen erscheinen standardmäßig mit Initialen im Parteifarbkreis. Für die
+  Hauptkandidaten/Amtsträger in `kandidaten.json` kann stattdessen ein echtes, frei lizenziertes Foto hinterlegt
+  sein (lokal unter `public/data/photos/`, kein Hotlink zu Wikimedia o. Ä.); Fotograf/in und Lizenz stehen dann
+  als Text unter dem Foto in der Karte. Bisher nur für die 7 Bund-Kandidaten umgesetzt (Quelle: Wikimedia
+  Commons, CC BY/CC BY-SA, siehe `scripts/sources/kandidaten-evidence.md`); die Länder-Kandidaten haben noch
+  keine Fotos.
 
 ## Datenquellen und Lizenzen
 
@@ -124,7 +130,7 @@ Die Workflows wurden lokal nur auf gültiges YAML geprüft, nicht auf GitHub aus
 
 - Kommunale Ebene
 - Abstimmungen der Landtage
-- Fotos von Personen (zurückgestellt)
+- Fotos (freie Lizenz) für die Länder-Hauptkandidaten (bisher nur Bund-Kandidaten, siehe oben)
 - Kernpunkte aus Landesprogrammen
 - Kurz-Biografien (Geburtsjahr, Beruf, Werdegang) für die Hauptkandidaten/Amtsträger der 16 Länder (bisher nur
   für die 7 Bund-Kandidaten umgesetzt, siehe `scripts/sources/kandidaten-report.md`)

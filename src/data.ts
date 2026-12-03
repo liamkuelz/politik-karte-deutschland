@@ -17,6 +17,9 @@ export interface AppData {
 
 const url = (path: string) => `${import.meta.env.BASE_URL}data/${path}`;
 
+/** URL eines lokal gespeicherten Fotos unter public/data/photos/ (kein Hotlink zu Wikimedia o. Ae.). */
+export const photoUrl = (file: string): string => url(`photos/${file}`);
+
 async function fetchRequired<T>(file: string): Promise<T> {
   let res: Response;
   try {

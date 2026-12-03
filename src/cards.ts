@@ -1,5 +1,5 @@
 import { candidateForPerson, findCandidate, findParty, findPerson } from './content.ts';
-import type { Bio, PartyProfile } from './content-types.ts';
+import type { Bio, PartyProfile, Photo } from './content-types.ts';
 import type { AppData } from './data.ts';
 import { loadVotes } from './data.ts';
 import type { NavState } from './nav.ts';
@@ -138,6 +138,7 @@ interface PersonInfo {
   note?: string;
   source?: string;
   bio?: Bio;
+  photo?: Photo;
   /** Abstimmungen nur fuer Mitglieder des Bundestages (id aus people.json) */
   mdbId?: number;
 }
@@ -151,7 +152,7 @@ function personInfo(id: string, state: NavState, data: AppData): PersonInfo | un
     return {
       name: c.name, party: c.party, roles: [c.role],
       landName: landId ? (land?.name ?? landId) : 'Bund',
-      note: c.note, source: c.source, bio: c.bio,
+      note: c.note, source: c.source, bio: c.bio, photo: c.photo,
     };
   }
   const found = findPerson(data, id);
@@ -173,6 +174,7 @@ function personInfo(id: string, state: NavState, data: AppData): PersonInfo | un
     info.note = c.note;
     info.source = c.source;
     info.bio = c.bio;
+    info.photo = c.photo;
   }
   return info;
 }
@@ -202,13 +204,14 @@ function personParts(info: PersonInfo, state: NavState, data: AppData, onNavigat
   if (info.note) body[0].append(h('p', 'card-meta', info.note));
   if (info.source) body.push(h('p', 'card-source', `Quelle: ${info.source}`));
   if (info.bio) body.push(bioSection(info.bio));
+  if (info.photo) body.push(h('p', 'card-photo-credit', `Foto: ${info.photo.author}, Lizenz ${info.photo.license}`));
   if (info.mdbId !== undefined) {
     const box = h('div', 'card-votes');
     box.append(h('p', 'card-meta', 'Abstimmungen werden geladen …'));
     body.push(section('Abstimmungsverhalten', 'card-votes-section', box,
       h('p', 'card-meta', 'Namentliche Abstimmungen im Bundestag')));
   }
-  const lead = renderAvatar(info.name, info.party);
+  const lead = renderAvatar(info.name, info.party, info.photo);
   lead.classList.add('card-avatar');
   return { party: info.party, kicker: 'Person', title: info.name, sub, lead, body };
 }
