@@ -251,7 +251,8 @@ describe('closing, keyboard and focus', () => {
     const expected = { level: 'wk', landId: 'BY', wkId: 220, details: true, card: undefined };
     open(state);
     const close = root.querySelector<HTMLButtonElement>('[data-action="close-card"]')!;
-    expect(close.textContent).toBe('Schließen');
+    expect(close.textContent).toBe('←');
+    expect(close.getAttribute('aria-label')).toBe('Zurück');
     close.click();
     expect(nav).toHaveBeenLastCalledWith(expected);
 
@@ -313,9 +314,9 @@ describe('closing, keyboard and focus', () => {
     const dialog = root.querySelector<HTMLElement>('[role="dialog"]')!;
     const close = root.querySelector<HTMLButtonElement>('[data-action="close-card"]')!;
     const partyBtn = root.querySelector<HTMLButtonElement>('.card-party')!;
-    // ohne Abstimmungen geladen: Parteiknopf und Schliessen sind die fokussierbaren Elemente
+    // ohne Abstimmungen geladen: Zurueck-Pfeil (zuerst im Kopf) und Parteiknopf sind die fokussierbaren Elemente
     const items = Array.from(dialog.querySelectorAll<HTMLElement>('button'));
-    expect(items).toEqual([partyBtn, close]);
+    expect(items).toEqual([close, partyBtn]);
     const last = items[items.length - 1];
     last.focus();
     expect(key(last, 'Tab')).toBe(false); // preventDefault

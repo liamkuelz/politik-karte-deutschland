@@ -253,12 +253,14 @@ function buildDialog(parts: CardParts, close: () => void, animate: boolean) {
     sub.append(...parts.sub);
     titles.append(sub);
   }
-  const closeBtn = h('button', 'btn-details card-close', 'Schließen');
+  const closeBtn = h('button', 'card-close', '←');
   closeBtn.type = 'button';
   closeBtn.dataset.action = 'close-card';
+  closeBtn.setAttribute('aria-label', 'Zurück');
   closeBtn.addEventListener('click', close);
+  head.append(closeBtn);
   if (parts.lead) head.append(parts.lead);
-  head.append(titles, closeBtn);
+  head.append(titles);
 
   const body = h('div', 'card-body');
   body.append(...parts.body);

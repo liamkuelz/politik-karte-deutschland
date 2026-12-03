@@ -726,7 +726,25 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .card-sub { margin: 4px 0 0; font-size: 13px; color: var(--fg-dim); overflow-wrap: anywhere; }
 .card-sub .card-party { color: var(--fg); font-weight: 600; }
 .card-avatar { width: 52px; height: 52px; font-size: 18px; margin-top: 2px; }
-.card-close { margin-top: 2px; }
+.card-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-top: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.card-close:hover { background: rgba(255, 255, 255, 0.16); }
+.card-close:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .card-body { display: grid; gap: 0; }
 .card-section { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
 .card-section-title {
