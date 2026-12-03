@@ -369,7 +369,7 @@ describe('closing, keyboard and focus', () => {
 });
 
 describe('photo lightbox', () => {
-  it('opens a large view of the photo when the avatar is clicked, with credit text', async () => {
+  it('opens a large view of the photo when the avatar is clicked, with credit text', () => {
     const dialog = open(withCard(DE, person('c-erika-vorsitz')));
     const avatar = dialog.querySelector<HTMLElement>('.card-avatar')!;
     expect(avatar.getAttribute('role')).toBe('button');
@@ -384,6 +384,8 @@ describe('photo lightbox', () => {
     const dialog = open(withCard(DE, person('c-joerg-ueberall')));
     const avatar = dialog.querySelector<HTMLElement>('.card-avatar')!;
     expect(avatar.hasAttribute('role')).toBe(false);
+    expect(avatar.hasAttribute('tabindex')).toBe(false);
+    expect(avatar.classList.contains('card-avatar-clickable')).toBe(false);
     avatar.click();
     expect(root.querySelector('.photo-lightbox')).toBeNull();
   });

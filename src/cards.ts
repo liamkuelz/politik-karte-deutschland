@@ -228,6 +228,7 @@ function focusables(root: HTMLElement): HTMLElement[] {
 function buildPhotoLightbox(photo: Photo, name: string, close: () => void): HTMLElement {
   const box = h('div', 'photo-lightbox');
   box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-label', `Foto von ${name}`);
   const backdrop = h('div', 'photo-lightbox-backdrop');
   backdrop.addEventListener('click', close);
@@ -351,18 +352,25 @@ function buildDialog(parts: CardParts, close: () => void, animate: boolean) {
   return { overlay, heading };
 }
 
-/**
- * Zeichnet die Karte zu `state.card` in `el` bzw. leert `el`, wenn keine Karte offen ist.
- * Unbekannte Ziele (sollte validateState verhindern) zeigen keine Karte.
- */
 function applyCardOrigin(card: HTMLElement, trigger: HTMLElement | null): void {
   if (!trigger) return;
   const t = trigger.getBoundingClientRect();
   const c = card.getBoundingClientRect();
-  card.style.setProperty('--card-origin-x', `${t.left + t.width / 2 - c.left}px`);
-  card.style.setProperty('--card-origin-y', `${t.top + t.height / 2 - c.top}px`);
+  // `c` kann bereits die laufende card-in-Skalierung widerspiegeln (getBoundingClientRect
+  // erzwingt einen Style-Recalc); eine am eigenen Mittelpunkt zentrierte Skalierung verschiebt
+  // aber nie den Mittelpunkt, daher die unskalierte Position darueber zurueckrechnen.
+  const cx = c.left + c.width / 2;
+  const cy = c.top + c.height / 2;
+  const left0 = cx - card.offsetWidth / 2;
+  const top0 = cy - card.offsetHeight / 2;
+  card.style.setProperty('--card-origin-x', `${t.left + t.width / 2 - left0}px`);
+  card.style.setProperty('--card-origin-y', `${t.top + t.height / 2 - top0}px`);
 }
 
+/**
+ * Zeichnet die Karte zu `state.card` in `el` bzw. leert `el`, wenn keine Karte offen ist.
+ * Unbekannte Ziele (sollte validateState verhindern) zeigen keine Karte.
+ */
 export function renderCard(el: HTMLElement, state: NavState, data: AppData, onNavigate: Navigate): void {
   const prev = memo.get(el) ?? { token: 0, open: false, trigger: null };
   const token = prev.token + 1;
