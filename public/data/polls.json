@@ -3,58 +3,6 @@
   "areaId": "DE",
   "points": [
    {
-    "date": "2025-11-22",
-    "values": {
-     "sonstige": 6.3,
-     "union": 25.9,
-     "spd": 14.5,
-     "fdp": 3.3,
-     "gruene": 11.7,
-     "linke": 10.3,
-     "afd": 25.7,
-     "bsw": 3.6
-    }
-   },
-   {
-    "date": "2025-11-25",
-    "values": {
-     "sonstige": 5.9,
-     "union": 25.9,
-     "spd": 14.5,
-     "fdp": 3.3,
-     "gruene": 11.7,
-     "linke": 10.4,
-     "afd": 25.7,
-     "bsw": 3.5
-    }
-   },
-   {
-    "date": "2025-11-28",
-    "values": {
-     "sonstige": 6,
-     "union": 25.8,
-     "spd": 14.6,
-     "fdp": 3.4,
-     "gruene": 11.6,
-     "linke": 10.4,
-     "afd": 25.8,
-     "bsw": 3.6
-    }
-   },
-   {
-    "date": "2025-12-02",
-    "values": {
-     "sonstige": 6,
-     "union": 25.6,
-     "spd": 14.4,
-     "fdp": 3.5,
-     "gruene": 11.6,
-     "linke": 10.5,
-     "afd": 25.9,
-     "bsw": 3.7
-    }
-   },
-   {
     "date": "2025-12-03",
     "values": {
      "sonstige": 5.8,
@@ -2230,6 +2178,84 @@
      "afd": 27.6,
      "bsw": 3
     }
+   },
+   {
+    "date": "2026-11-24",
+    "values": {
+     "sonstige": 7,
+     "union": 20.2,
+     "spd": 13.7,
+     "fdp": 4.1,
+     "gruene": 15.4,
+     "linke": 10.1,
+     "afd": 27.6,
+     "bsw": 3.3
+    }
+   },
+   {
+    "date": "2026-11-27",
+    "values": {
+     "sonstige": 7,
+     "union": 20.1,
+     "spd": 14,
+     "fdp": 4.3,
+     "gruene": 15.3,
+     "linke": 10,
+     "afd": 27.7,
+     "bsw": 3.3
+    }
+   },
+   {
+    "date": "2026-11-28",
+    "values": {
+     "sonstige": 7.1,
+     "union": 20.4,
+     "spd": 14.1,
+     "fdp": 4.2,
+     "gruene": 15.3,
+     "linke": 10,
+     "afd": 27.4,
+     "bsw": 3.3
+    }
+   },
+   {
+    "date": "2026-11-29",
+    "values": {
+     "sonstige": 7.1,
+     "union": 20.4,
+     "spd": 14.3,
+     "fdp": 4.1,
+     "gruene": 15.2,
+     "linke": 10.1,
+     "afd": 27.4,
+     "bsw": 3
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "values": {
+     "sonstige": 7.2,
+     "union": 20.4,
+     "spd": 14.2,
+     "fdp": 4.1,
+     "gruene": 15.3,
+     "linke": 10.1,
+     "afd": 27.4,
+     "bsw": 3
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "values": {
+     "sonstige": 7.1,
+     "union": 20.2,
+     "spd": 14.5,
+     "fdp": 4.1,
+     "gruene": 15,
+     "linke": 9.9,
+     "afd": 27.7,
+     "bsw": 3.3
+    }
    }
   ]
  },
@@ -2301,19 +2327,6 @@
  {
   "areaId": "BE",
   "points": [
-   {
-    "date": "2025-12-02",
-    "values": {
-     "sonstige": 8.5,
-     "spd": 13,
-     "gruene": 15.5,
-     "linke": 18.5,
-     "afd": 16,
-     "bsw": 4.5,
-     "union": 22.5,
-     "fdp": 3
-    }
-   },
    {
     "date": "2026-01-14",
     "values": {
@@ -2663,6 +2676,19 @@
      "afd": 17.8,
      "bsw": 4.5,
      "union": 19.5
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "values": {
+     "sonstige": 7,
+     "spd": 11,
+     "fdp": 3,
+     "gruene": 16,
+     "linke": 23,
+     "afd": 18,
+     "bsw": 4,
+     "union": 18
     }
    }
   ]
@@ -3412,18 +3438,6 @@
   "areaId": "NW",
   "points": [
    {
-    "date": "2025-11-23",
-    "values": {
-     "sonstige": 5,
-     "spd": 19,
-     "fdp": 5,
-     "gruene": 12,
-     "linke": 7,
-     "afd": 16,
-     "union": 36
-    }
-   },
-   {
     "date": "2026-02-01",
     "values": {
      "sonstige": 7,
@@ -3627,6 +3641,19 @@
      "afd": 18,
      "ssw": 6,
      "union": 27
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "values": {
+     "sonstige": 4,
+     "spd": 13,
+     "fdp": 4,
+     "gruene": 19,
+     "linke": 5,
+     "afd": 16,
+     "ssw": 6,
+     "union": 33
     }
    }
   ]
