@@ -10,6 +10,8 @@ import { fixtureData, fixtureVotes } from './fixtures.ts';
 
 vi.mock('../src/data.ts', () => ({ loadVotes: vi.fn(), photoUrl: (f: string) => `/data/photos/${f}` }));
 const loadVotesMock = vi.mocked(loadVotes);
+const renderMapImageMock = vi.fn<(svg: SVGSVGElement) => Promise<Blob | null>>();
+vi.mock('../src/ui/export-image.ts', () => ({ renderMapImage: (svg: SVGSVGElement) => renderMapImageMock(svg) }));
 
 function stubReducedMotion(reduce: boolean) {
   vi.stubGlobal('matchMedia', (q: string) => ({
@@ -52,6 +54,7 @@ beforeEach(() => {
   stubReducedMotion(true);
   loadVotesMock.mockReset();
   loadVotesMock.mockResolvedValue([]);
+  renderMapImageMock.mockReset();
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -403,6 +406,48 @@ describe('renderPanel: Details und Fokus', () => {
     expect(document.activeElement).not.toBe(h1);
     renderPanel(el, wk('BY', 220), fixtureData, () => {});
     expect(document.activeElement).toBe(el.querySelector('h2'));
+  });
+});
+
+describe('share button', () => {
+  it('shows "Als Bild anzeigen" and does nothing without a #map svg', async () => {
+    const el = makePanel();
+    renderPanel(el, { level: 'de', details: false }, fixtureData, () => {});
+    const btn = el.querySelector<HTMLButtonElement>('.btn-share')!;
+    expect(btn.textContent).toBe('Als Bild anzeigen');
+    btn.click();
+    await flush();
+    expect(document.querySelector('.photo-lightbox')).toBeNull();
+    expect(btn.disabled).toBe(false);
+  });
+
+  it('falls back to "Nicht möglich" when rendering the map image fails', async () => {
+    renderMapImageMock.mockResolvedValueOnce(null);
+    const el = makePanel();
+    renderPanel(el, { level: 'de', details: false }, fixtureData, () => {});
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'map';
+    document.body.appendChild(svg);
+    const btn = el.querySelector<HTMLButtonElement>('.btn-share')!;
+    btn.click();
+    await flush();
+    expect(btn.textContent).toBe('Nicht möglich');
+    expect(btn.disabled).toBe(true);
+  });
+
+  it('opens an image preview with the resulting blob on success', async () => {
+    renderMapImageMock.mockResolvedValueOnce(new Blob(['x'], { type: 'image/png' }));
+    const el = makePanel();
+    renderPanel(el, { level: 'de', details: false }, fixtureData, () => {});
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'map';
+    document.body.appendChild(svg);
+    const btn = el.querySelector<HTMLButtonElement>('.btn-share')!;
+    btn.click();
+    await flush();
+    expect(document.querySelector('.photo-lightbox')).not.toBeNull();
+    expect(btn.disabled).toBe(false);
+    expect(btn.textContent).toBe('Als Bild anzeigen');
   });
 });
 

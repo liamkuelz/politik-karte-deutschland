@@ -31,7 +31,12 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 const DE: NavState = { level: 'de', details: true };
 const land = (landId: string): NavState => ({ level: 'land', landId, details: true });
 const wk = (landId: string, wkId: number): NavState => ({ level: 'wk', landId, wkId, details: true });
-const tileTitles = (el: HTMLElement) => [...el.querySelectorAll('.tile h3')].map((t) => t.textContent);
+// Glossar-Knopf und (verdeckte) Erklaerung zaehlen nicht zum eigentlichen Kacheltitel
+const tileTitles = (el: HTMLElement) => [...el.querySelectorAll('.tile h3')].map((t) => {
+  const clone = t.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll('.term-toggle, .term-tip').forEach((n) => n.remove());
+  return clone.textContent;
+});
 const tile = (el: HTMLElement, title: string) =>
   [...el.querySelectorAll<HTMLElement>('.tile')].find((t) => t.querySelector('h3')!.textContent!.startsWith(title))!;
 
@@ -52,10 +57,10 @@ describe('renderDashboard: Deutschland', () => {
     const nav = vi.fn();
     await renderDashboard(el, DE, fixtureData, nav);
     expect(el.querySelector('h2')!.textContent).toBe('Deutschland');
-    expect(tileTitles(el)).toEqual(['Zweitstimmen Bund', 'Umfrage Bund (Durchschnitt der Institute)', 'Hauptkandidaten', 'Bundesländer']);
+    expect(tileTitles(el)).toEqual(['Zweitstimmen Bund', 'Sitzverteilung Bundestag', 'Umfrage Bund (Durchschnitt der Institute)', 'Hauptkandidaten', 'Bundesländer', 'Vergleichsmodus']);
     expect(tile(el, 'Zweitstimmen Bund').textContent).toContain('Bundestagswahl 2025');
     expect(tile(el, 'Umfrage Bund').querySelectorAll('polyline').length).toBeGreaterThan(0);
-    const rows = [...el.querySelectorAll<HTMLTableRowElement>('.tile tbody tr')];
+    const rows = [...tile(el, 'Bundesländer').querySelectorAll<HTMLTableRowElement>('tbody tr')];
     expect(rows).toHaveLength(2);
     const by = rows.find((r) => r.textContent!.includes('Bayern'))!;
     expect(by.textContent).toContain('AfD');

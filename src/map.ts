@@ -7,8 +7,9 @@ import type { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon } from
 import { feature } from 'topojson-client';
 import type { AppData } from './data.ts';
 import type { NavState } from './nav.ts';
-import { partyColor, strongestParty } from './parties.ts';
+import { partyColor, partyLabel, strongestParty } from './parties.ts';
 import type { PartyId } from './types.ts';
+import { fmtPct } from './ui/format.ts';
 
 type LandFeature = Feature<Geometry, { id: string; name: string }>;
 type WkFeature = Feature<Geometry, { id: number; name: string; landId: string }>;
@@ -52,6 +53,21 @@ export function partyFor(level: 'land' | 'wk', areaId: string | number, data: Ap
 
 export function fillFor(level: 'land' | 'wk', areaId: string | number, data: AppData): string {
   return partyColor(partyFor(level, areaId, data));
+}
+
+/** Kurztext fuer die Hover-Vorschau: der Wert, der die Einfaerbung der Flaeche tatsaechlich bestimmt. */
+function landTip(id: string, name: string, data: AppData): string {
+  const land = data.laender.find((l) => l.id === id);
+  if (!land) return name;
+  const party = strongestParty(land.bundestag.second);
+  const share = land.bundestag.second.find((r) => r.party === party)?.share;
+  return `${name}: ${partyLabel(party, id)} ${fmtPct(share)}`;
+}
+function wkTip(id: number, name: string, landId: string, data: AppData): string {
+  const wk = data.wahlkreise.find((w) => w.id === id);
+  if (!wk) return name;
+  const share = wk.first.find((r) => r.party === wk.winner.party)?.share;
+  return `${name}: ${partyLabel(wk.winner.party, landId)} ${fmtPct(share)}`;
 }
 
 function reducedMotion(): boolean {
@@ -106,6 +122,28 @@ export function createMap(svg: SVGSVGElement, data: AppData, onNavigate: (s: Nav
   };
   const setSelOutline = outline('sel');
   const showHover = outline('hover');
+
+  // Hover-Vorschau: Name + die Zahl, die die Einfaerbung bestimmt. `pointer-events: none` haelt sie aus dem Weg.
+  document.getElementById('map-tooltip')?.remove();
+  const tooltip = document.createElement('div');
+  tooltip.id = 'map-tooltip';
+  tooltip.className = 'map-tooltip';
+  tooltip.hidden = true;
+  tooltip.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(tooltip);
+  const tipPos = (e: Event): { x: number; y: number } => {
+    if (e instanceof MouseEvent) return { x: e.clientX, y: e.clientY };
+    const r = (e.currentTarget as Element).getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top };
+  };
+  const showTip = (text: string, e: Event) => {
+    const { x, y } = tipPos(e);
+    tooltip.textContent = text;
+    tooltip.style.left = `${x + 14}px`;
+    tooltip.style.top = `${y + 14}px`;
+    tooltip.hidden = false;
+  };
+  const hideTip = () => { tooltip.hidden = true; };
   const activateLand = (id: string) => {
     if (state.level === 'de') onNavigate({ level: 'land', landId: id, details: state.details });
   };
@@ -133,8 +171,12 @@ export function createMap(svg: SVGSVGElement, data: AppData, onNavigate: (s: Nav
     .style('opacity', 1)
     .on('click', (_e, d) => activateLand(d.properties.id))
     .on('keydown', (e: KeyboardEvent, d) => onKey(() => activateLand(d.properties.id))(e))
-    .on('mouseenter focus', (_e, d) => { if (state.level === 'de') showHover(d); })
-    .on('mouseleave blur', () => showHover(null));
+    .on('mouseenter focus', (e, d) => {
+      if (state.level !== 'de') return;
+      showHover(d);
+      showTip(landTip(d.properties.id, nameOf(d), data), e);
+    })
+    .on('mouseleave blur', () => { showHover(null); hideTip(); });
 
   // ---- Kamera ----
   /** Freier Bereich neben dem Panel (breit: rechts davon frei, schmal: ueber dem Bottom-Sheet). */
@@ -218,8 +260,11 @@ export function createMap(svg: SVGSVGElement, data: AppData, onNavigate: (s: Nav
       .style('opacity', 0)
       .on('click', (_e, d) => activateWk(d))
       .on('keydown', (e: KeyboardEvent, d) => onKey(() => activateWk(d))(e))
-      .on('mouseenter focus', (_e, d) => showHover(d))
-      .on('mouseleave blur', () => showHover(null));
+      .on('mouseenter focus', (e, d) => {
+        showHover(d);
+        showTip(wkTip(d.properties.id, d.properties.name, d.properties.landId, data), e);
+      })
+      .on('mouseleave blur', () => { showHover(null); hideTip(); });
     animate(entered, FADE_MS, 'fade').style('opacity', 1);
     const merged = entered.merge(sel);
     merged.classed('selected', (d) => d.properties.id === selectedId)
@@ -239,8 +284,8 @@ export function createMap(svg: SVGSVGElement, data: AppData, onNavigate: (s: Nav
         .attr('aria-label', nameOf)
         .attr('fill', 'transparent')
         .on('click', (_e, d) => activateLand(d.properties.id))
-        .on('mouseenter', (_e, d) => showHover(d))
-        .on('mouseleave', () => showHover(null)))
+        .on('mouseenter', (e, d) => { showHover(d); showTip(landTip(d.properties.id, nameOf(d), data), e); })
+        .on('mouseleave', () => { showHover(null); hideTip(); }))
       .each(function (d) {
         const [cx, cy] = path.centroid(mainPart(d));
         select(this).attr('cx', +cx.toFixed(2)).attr('cy', +cy.toFixed(2));
@@ -252,6 +297,7 @@ export function createMap(svg: SVGSVGElement, data: AppData, onNavigate: (s: Nav
     const landId = state.level === 'de' ? undefined : state.landId;
     const active = landId !== undefined;
     showHover(null);
+    hideTip();
     landPaths
       .attr('tabindex', active ? -1 : 0)
       .attr('aria-hidden', (d) => (active && d.properties.id !== landId ? 'true' : null))

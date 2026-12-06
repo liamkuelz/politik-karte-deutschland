@@ -18,10 +18,13 @@ export interface TileOptions {
 }
 
 /** Glas-Kachel mit Ueberschrift; die Position im Raster steuert die gestaffelte Einblendung (--i). */
-export function renderTile(title: string, index: number, children: (Node | string)[], opts: TileOptions = {}): HTMLElement {
+export function renderTile(title: string | (Node | string)[], index: number, children: (Node | string)[],
+  opts: TileOptions = {}): HTMLElement {
   const tile = h('section', `tile glass${opts.wide ? ' tile-wide' : ''}`);
   tile.style.setProperty('--i', String(Math.min(index, MAX_STAGGER)));
-  tile.append(h('h3', 'tile-title', title));
+  const h3 = h('h3', 'tile-title');
+  if (typeof title === 'string') h3.textContent = title; else h3.append(...title);
+  tile.append(h3);
   if (opts.caption) {
     const cap = h('p', 'tile-caption');
     if (typeof opts.caption === 'string') cap.textContent = opts.caption;

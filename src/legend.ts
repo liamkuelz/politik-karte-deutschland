@@ -33,5 +33,19 @@ export function renderLegend(el: HTMLElement, state: NavState, data: AppData, on
     li.append(partyDot(p), partyName(p, partyLabel(p, landId), ctx));
     list.append(li);
   }
-  el.replaceChildren(h('p', 'legend-rule', rule), list);
+  const children: (Node | string)[] = [h('p', 'legend-rule', rule), list];
+  if (!landId) children.push(statsLine(data));
+  el.replaceChildren(...children);
+}
+
+/** Kleine Kennzahlenzeile zur Gesamtkarte: nur Fakten aus den vorhandenen Daten, keine Wertung. */
+function statsLine(data: AppData): HTMLElement {
+  const seats = new Set(data.people.map((p) => p.party)).size;
+  const facts = [
+    `${data.wahlkreise.length} Wahlkreise`,
+    `${data.laender.length} Bundesländer`,
+    `${data.people.length} Mitglieder des Bundestages`,
+    `${seats} Parteien im Bundestag`,
+  ];
+  return h('p', 'legend-stats', facts.join(' · '));
 }

@@ -8,9 +8,12 @@ import type { AreaResult, Land, Vote, Wahlkreis } from './types.ts';
 import { renderBars } from './ui/bars.ts';
 import type { CardContext } from './ui/clickables.ts';
 import { cardContext, partyName, personName } from './ui/clickables.ts';
+import { renderCompare } from './ui/compare.ts';
 import { animateCount, h } from './ui/dom.ts';
 import { fmtPct } from './ui/format.ts';
+import { glossaryTerm } from './ui/glossary.ts';
 import { renderPersonRow, winnerRole } from './ui/people.ts';
+import { renderSeats } from './ui/seats.ts';
 import { pollTitle, renderSparkline } from './ui/sparkline.ts';
 import { renderTable } from './ui/table.ts';
 import { fillVoteList, partyDot, renderStackedComparison, renderTile } from './ui/tiles.ts';
@@ -57,11 +60,16 @@ function deTiles(data: AppData, onNavigate: Navigate, ctx: CardContext): HTMLEle
     body.append(tr);
   }
   return [
-    renderTile('Zweitstimmen Bund', 0, [renderBars(data.bund.second, undefined, undefined, ctx), turnoutLine(data.bund)],
+    renderTile([glossaryTerm('Zweitstimmen Bund', 'zweitstimme')], 0,
+      [renderBars(data.bund.second, undefined, undefined, ctx), turnoutLine(data.bund)],
       { caption: `Bundestagswahl ${data.bund.year}` }),
-    renderTile(pollTitle('Bund'), 1, [renderSparkline(pollOf(data, 'DE'), ctx)]),
-    renderTile(LEADS_TITLE, 2, [renderLeads(data, undefined, ctx)], { caption: LEADS_CAPTION_DE }),
-    renderTile('Bundesländer', 3, [table], { wide: true, caption: `Bundestagswahl ${data.bund.year}, Zweitstimmen` }),
+    renderTile('Sitzverteilung Bundestag', 1, [renderSeats(data.people, ctx)],
+      { caption: `${data.people.length} Mitglieder, nach Partei` }),
+    renderTile(pollTitle('Bund'), 2, [renderSparkline(pollOf(data, 'DE'), ctx)]),
+    renderTile(LEADS_TITLE, 3, [renderLeads(data, undefined, ctx)], { caption: LEADS_CAPTION_DE }),
+    renderTile('Bundesländer', 4, [table], { wide: true, caption: `Bundestagswahl ${data.bund.year}, Zweitstimmen` }),
+    renderTile('Vergleichsmodus', 5, [renderCompare(data, ctx)],
+      { wide: true, caption: 'Zweitstimmen zweier Gebiete gegenüberstellen' }),
   ];
 }
 
@@ -107,11 +115,11 @@ function wkTiles(wk: Wahlkreis, land: Land, data: AppData, votesBox: HTMLElement
   animateCount(turnout, wk.turnout, (n) => fmtPct(n));
   const compare = h('p', 'meta', `${land.name}: ${fmtPct(land.bundestag.turnout)} · Bund: ${fmtPct(data.bund.turnout)}`);
   const tiles = [
-    renderTile(seated && directMandate ? 'Direktmandat' : 'Erststimmen-Gewinner/in', 0, [winner],
-      { caption: `Bundestagswahl ${land.bundestag.year}` }),
+    renderTile(seated && directMandate ? [glossaryTerm('Direktmandat', 'direktmandat')] : 'Erststimmen-Gewinner/in', 0,
+      [winner], { caption: `Bundestagswahl ${land.bundestag.year}` }),
     renderTile('Wahlbeteiligung', 1, [turnout, compare]),
     renderTile('Erst- und Zweitstimmen', 2, [renderStackedComparison(wk.first, wk.second, land.id, party, ctx)],
-      { caption: 'Erststimmen: Direktkandidaten · Zweitstimmen: Parteien' }),
+      { caption: [glossaryTerm('Erststimmen', 'erststimme'), ': Direktkandidaten · ', glossaryTerm('Zweitstimmen', 'zweitstimme'), ': Parteien'] }),
     renderTile(pollTitle(`Bundesland ${land.name}`), 3, [renderSparkline(pollOf(data, land.id), ctx)],
       { caption: 'Landesweite Umfragen, nicht für den Wahlkreis' }),
   ];

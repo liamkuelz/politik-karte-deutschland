@@ -88,6 +88,23 @@ body {
   vector-effect: non-scaling-stroke;
 }
 
+/* Hover-Vorschau: folgt dem Zeiger, steht nie im Weg (pointer-events: none) */
+.map-tooltip {
+  position: fixed;
+  z-index: 4;
+  pointer-events: none;
+  max-width: 220px;
+  padding: 5px 9px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--fg);
+  background: rgba(16, 18, 22, 0.92);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+.map-tooltip[hidden] { display: none; }
+
 /* ---- Brotkrumen ---- */
 #crumbs {
   position: fixed;
@@ -178,8 +195,10 @@ button.crumb:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; 
   to { opacity: 1; transform: none; }
 }
 
-.panel-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+.panel-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
 .panel-titles { flex: 1; min-width: 0; }
+.panel-actions { display: flex; flex: none; gap: 8px; }
+.btn-share:disabled { opacity: 0.7; cursor: default; }
 .kicker {
   margin: 0 0 4px;
   font-size: 11px;
@@ -481,6 +500,44 @@ button.person-name { align-self: flex-start; font-weight: 600; }
   to { opacity: 1; transform: none; }
 }
 
+/* Begriffs-Glossar */
+.term-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 4px;
+  vertical-align: 1px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: none;
+  color: var(--fg-dim);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1;
+  cursor: pointer;
+}
+.term-toggle:hover, .term-toggle:focus-visible { color: var(--fg); border-color: rgba(255, 255, 255, 0.55); }
+.term-tip {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--fg-dim);
+  animation: term-tip-in 200ms ease both;
+}
+.term-tip[hidden] { display: none; }
+@keyframes term-tip-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .term-tip { animation: none; }
+}
+
 .dot {
   display: inline-block;
   flex: none;
@@ -588,7 +645,37 @@ button.person-name { align-self: flex-start; font-weight: 600; }
 .stack-seg { height: 100%; box-shadow: inset -1px 0 0 rgba(7, 8, 10, 0.7); }
 .stack-compare .dash-table { margin-top: 4px; }
 
+/* Sitzverteilung Bundestag */
+.seats-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 4px 10px;
+  font-size: 12px;
+}
+.seats-item { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.seats-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seats-value { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--fg-dim); }
+
 .big-number { margin: 12px 0 0; font-size: 44px; font-weight: 650; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+
+/* Vergleichsmodus */
+.compare-picks { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 10px; }
+.compare-label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--fg-dim); }
+.compare-select {
+  font: inherit;
+  font-size: 13px;
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  max-width: min(260px, 100%);
+}
+.compare-bars { display: grid; gap: 10px; margin-bottom: 4px; }
+.compare-bars .stack-row { grid-template-columns: 10em 1fr; }
 
 /* Abstimmungsliste mit Filter */
 .vote-filter { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -667,6 +754,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   color: var(--fg-dim);
 }
 .legend-item { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.legend-stats { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--glass-border); font-size: 11px; color: var(--fg-dim); }
 
 /* ---- Fusszeile ---- */
 #footer {

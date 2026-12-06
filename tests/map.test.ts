@@ -386,3 +386,41 @@ describe('createMap (immediate update)', () => {
     expect(svg.querySelector('g.camera')!.getAttribute('transform')).toBe(target);
   });
 });
+
+describe('createMap (hover tooltip)', () => {
+  it('shows the colouring party and share on hover, hides it on mouseleave', () => {
+    const svg = makeSvg();
+    createMap(svg, fixtureData, () => {});
+    const tip = document.getElementById('map-tooltip')!;
+    expect(tip.hidden).toBe(true);
+    const by = svg.querySelector('path.land[data-id="BY"]')!;
+    by.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, clientX: 10, clientY: 20 }));
+    expect(tip.hidden).toBe(false);
+    expect(tip.textContent).toBe('Bayern: AfD 34,5 %');
+    expect(tip.style.left).toBe('24px');
+    expect(tip.style.top).toBe('34px');
+    by.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+    expect(tip.hidden).toBe(true);
+  });
+
+  it('shows the Erststimmen winner of a Wahlkreis and clears on navigation', () => {
+    const svg = makeSvg();
+    const nav = vi.fn();
+    const map = createMap(svg, fixtureData, nav);
+    map.update({ level: 'land', landId: 'BY', details: false }, true);
+    const tip = document.getElementById('map-tooltip')!;
+    const wk220 = svg.querySelector('path.wk[data-id="220"]')!;
+    wk220.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, clientX: 0, clientY: 0 }));
+    expect(tip.textContent).toBe('München-West: Grüne 35,1 %');
+    expect(tip.hidden).toBe(false);
+    map.update({ level: 'land', landId: 'BW', details: false }, true);
+    expect(tip.hidden).toBe(true);
+  });
+
+  it('reuses a single tooltip element across repeated createMap calls', () => {
+    const svg = makeSvg();
+    createMap(svg, fixtureData, () => {});
+    createMap(svg, fixtureData, () => {});
+    expect(document.querySelectorAll('#map-tooltip')).toHaveLength(1);
+  });
+});

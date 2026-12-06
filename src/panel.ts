@@ -8,8 +8,12 @@ import { renderBars } from './ui/bars.ts';
 import type { CardContext } from './ui/clickables.ts';
 import { cardContext, personName } from './ui/clickables.ts';
 import { h } from './ui/dom.ts';
+import { renderMapImage } from './ui/export-image.ts';
 import { fmtPct } from './ui/format.ts';
+import { glossaryTerm } from './ui/glossary.ts';
+import { showImagePreview } from './ui/image-preview.ts';
 import { renderPersonRow, winnerRole } from './ui/people.ts';
+import { renderSeats } from './ui/seats.ts';
 import { pollTitle, renderSparkline } from './ui/sparkline.ts';
 import { renderVoteRow, sortVotes } from './ui/votes.ts';
 
@@ -32,6 +36,31 @@ function section(title: string | (Node | string)[], ...children: (Node | string)
 
 const turnoutLine = (r: AreaResult | Wahlkreis) => h('p', 'meta', `Wahlbeteiligung ${fmtPct(r.turnout)}`);
 
+/** Als Bild anzeigen: Grossansicht der aktuellen Kartenansicht zum Sichern per Rechtsklick, kein Download-Trigger. */
+function shareButton(title: string): HTMLButtonElement {
+  const btn = h('button', 'btn-details btn-share', 'Als Bild anzeigen');
+  btn.type = 'button';
+  btn.dataset.action = 'share-image';
+  btn.addEventListener('click', async () => {
+    const svg = document.getElementById('map') as unknown as SVGSVGElement | null;
+    if (!svg || btn.disabled) return;
+    const original = btn.textContent;
+    btn.disabled = true;
+    try {
+      const blob = await renderMapImage(svg);
+      if (!blob) throw new Error('Kein Bild');
+      const url = URL.createObjectURL(blob);
+      showImagePreview(url, `Karte: ${title}`, () => URL.revokeObjectURL(url));
+      btn.textContent = original;
+      btn.disabled = false;
+    } catch {
+      btn.textContent = 'Nicht möglich';
+      setTimeout(() => { btn.textContent = original; btn.disabled = false; }, 1500);
+    }
+  });
+  return btn;
+}
+
 function header(kicker: string, title: string, state: NavState, onNavigate: Navigate) {
   const head = h('header', 'panel-head');
   const text = h('div', 'panel-titles');
@@ -42,7 +71,9 @@ function header(kicker: string, title: string, state: NavState, onNavigate: Navi
   btn.type = 'button';
   btn.dataset.action = 'details';
   btn.addEventListener('click', () => onNavigate({ ...state, details: true }));
-  head.append(text, btn);
+  const actions = h('div', 'panel-actions');
+  actions.append(shareButton(title), btn);
+  head.append(text, actions);
   return { head, heading };
 }
 
@@ -50,6 +81,8 @@ function deContent(data: AppData, ctx: CardContext): HTMLElement[] {
   return [
     section(`Bundestagswahl ${data.bund.year}`, h('p', 'meta', 'Zweitstimmen bundesweit'),
       renderBars(data.bund.second, undefined, undefined, ctx), turnoutLine(data.bund)),
+    section('Sitzverteilung Bundestag', h('p', 'meta', `${data.people.length} Mitglieder, nach Partei`),
+      renderSeats(data.people, ctx)),
     section(LEADS_TITLE, h('p', 'meta', LEADS_CAPTION_DE), renderLeads(data, undefined, ctx)),
     section(pollTitle('Bund'), renderSparkline(data.polls.find((p) => p.areaId === 'DE'), ctx)),
   ];
@@ -96,8 +129,8 @@ function wkContent(wk: Wahlkreis, land: Land, data: AppData, state: NavState, on
   winner.append(renderPersonRow({ name, party, role: winnerRole(wk.winner), personId }, land.id, ctx));
   const out = [
     winner,
-    section('Erststimmen', renderBars(wk.first, land.id, party, ctx)),
-    section('Zweitstimmen', renderBars(wk.second, land.id, undefined, ctx), turnoutLine(wk)),
+    section([glossaryTerm('Erststimmen', 'erststimme')], renderBars(wk.first, land.id, party, ctx)),
+    section([glossaryTerm('Zweitstimmen', 'zweitstimme')], renderBars(wk.second, land.id, undefined, ctx), turnoutLine(wk)),
   ];
   // Abstimmungen nur fuer Gewinner/innen, die derzeit im Bundestag sitzen
   if (seated && mdbId !== null) {

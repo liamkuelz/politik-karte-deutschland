@@ -54,6 +54,15 @@ describe('renderLegend', () => {
     expect(legend({ level: 'de', details: false }).querySelector('button')).toBeNull();
   });
 
+  it('de level: appends a factual stats line; land level has none', () => {
+    const el = legend({ level: 'de', details: false });
+    const stats = el.querySelector('.legend-stats')!.textContent!;
+    expect(stats).toContain(`${fixtureData.wahlkreise.length} Wahlkreise`);
+    expect(stats).toContain(`${fixtureData.laender.length} Bundesländer`);
+    expect(stats).toContain(`${fixtureData.people.length} Mitglieder des Bundestages`);
+    expect(legend({ level: 'land', landId: 'BY', details: false }).querySelector('.legend-stats')).toBeNull();
+  });
+
   it('unknown Land falls back to the Länder rule and re-render replaces content', () => {
     const el = legend({ level: 'land', landId: 'ZZ', details: false });
     expect(el.querySelector('.legend-rule')!.textContent).toBe('Länder: stärkste Partei nach Zweitstimmen');
