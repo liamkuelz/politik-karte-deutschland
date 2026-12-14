@@ -5,13 +5,18 @@
 export const TIMEOUT_MS = 30_000;
 export const MAX_TRIES = 4;
 export const RETRY_AFTER_CAP_MS = 60_000;
+// 429 (rate limit, typical for shared CI runner IPs): wait much longer and try more often than for 5xx/network errors.
+export const MAX_TRIES_429 = 7;
+export const RATE_LIMIT_BASE_MS = 10_000;
+export const RATE_LIMIT_CAP_MS = 120_000;
 
 const defaultSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Back-off before try `attempt + 1`: Retry-After (seconds, capped) if given, else 2 s, 4 s, 8 s ... */
-export function retryDelay(attempt, retryAfter) {
+export function retryDelay(attempt, retryAfter, status) {
   const s = Number(retryAfter);
   if (retryAfter != null && retryAfter !== '' && Number.isFinite(s) && s >= 0) return Math.min(s * 1000, RETRY_AFTER_CAP_MS);
+  if (status === 429) return Math.min(RATE_LIMIT_BASE_MS * 2 ** (attempt - 1), RATE_LIMIT_CAP_MS);
   return 2000 * 2 ** (attempt - 1);
 }
 
@@ -44,9 +49,10 @@ export async function fetchText(url, opts = {}) {
       }
       throw e;
     }
-    if (attempt >= tries) throw new Error(`HTTP ${status}: ${label} (after ${attempt} tries)`);
-    const wait = retryDelay(attempt, retryAfter);
-    console.warn(`${label}: HTTP ${status}, retry ${attempt}/${tries - 1} in ${wait} ms`);
+    const limit = status === 429 ? Math.max(tries, MAX_TRIES_429) : tries;
+    if (attempt >= limit) throw new Error(`HTTP ${status}: ${label} (after ${attempt} tries)`);
+    const wait = retryDelay(attempt, retryAfter, status);
+    console.warn(`${label}: HTTP ${status}, retry ${attempt}/${limit - 1} in ${wait} ms`);
     await sleep(wait);
   }
 }

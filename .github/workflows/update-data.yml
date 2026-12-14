@@ -7,7 +7,7 @@ name: Daten aktualisieren
 # bricht den Lauf ab, statt unvollstaendige Daten zu committen.
 on:
   schedule:
-    - cron: '0 5 * * *'
+    - cron: '17 19 * * *' # 19:17 UTC = 20:17 Berlin (Winter) / 21:17 (Sommer)
   workflow_dispatch:
 
 permissions:

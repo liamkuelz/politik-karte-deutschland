@@ -33,7 +33,7 @@ describe('fetchText (scripts/lib/http.mjs)', () => {
     vi.useFakeTimers();
     fetchMock.mockResolvedValueOnce(status(429)).mockResolvedValueOnce(ok('done'));
     const p = fetchText('https://example.org/b');
-    await vi.advanceTimersByTimeAsync(1999);
+    await vi.advanceTimersByTimeAsync(9999);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1);
     await expect(p).resolves.toBe('done');
@@ -92,5 +92,12 @@ describe('fetchText (scripts/lib/http.mjs)', () => {
     expect(retryDelay(1, '5')).toBe(5000);
     expect(retryDelay(2, null)).toBe(4000);
     expect(retryDelay(1, 'Wed, 21 Oct 2026 07:28:00 GMT')).toBe(2000); // HTTP-Datum: normale Wartezeit
+  });
+  it('429 without Retry-After: longer back-off and more tries than 5xx', async () => {
+    const sleep = vi.fn(async (_ms: number) => {});
+    fetchMock.mockResolvedValue(status(429));
+    await expect(fetchText('https://example.org/i', { sleep, label: 'I' })).rejects.toThrow(/HTTP 429: I \(after 7 tries\)/);
+    expect(fetchMock).toHaveBeenCalledTimes(7);
+    expect(sleep.mock.calls.map((c) => c[0])).toEqual([10000, 20000, 40000, 80000, 120000, 120000]);
   });
 });

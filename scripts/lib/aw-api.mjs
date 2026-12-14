@@ -9,7 +9,7 @@ import { fetchText } from './http.mjs';
 export const API = 'https://www.abgeordnetenwatch.de/api/v2';
 const UA = 'politik-karte-datenskript/1.0 (static data pipeline; non-commercial)';
 const PAGE = 100;
-const PAUSE_MS = 400; // polite pacing between uncached requests
+const PAUSE_MS = 1000; // polite pacing between uncached requests
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
